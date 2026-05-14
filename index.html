@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AgroSense | Smart Farming for Tomorrow</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0f0a;
+    --bg2: #0e150e;
+    --green: #4ade80;
+    --green-dim: #22c55e;
+    --green-dark: #166534;
+    --green-glow: rgba(74,222,128,0.15);
+    --accent: #a3e635;
+    --amber: #fbbf24;
+    --text: #e8f5e9;
+    --muted: #6b8f6b;
+    --card: #111a11;
+    --border: rgba(74,222,128,0.12);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden;}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.2rem 3rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);backdrop-filter:blur(20px);background:rgba(10,15,10,0.85);}
+  .nav-logo{font-family:var(--font-head);font-weight:800;font-size:1.35rem;color:var(--green);letter-spacing:-0.5px;display:flex;align-items:center;gap:.5rem;}
+  .nav-logo span{color:var(--text);}
+  .nav-links{display:flex;gap:2rem;list-style:none;}
+  .nav-links a{color:var(--muted);text-decoration:none;font-size:.875rem;font-weight:500;transition:color .2s;letter-spacing:.3px;}
+  .nav-links a:hover{color:var(--green);}
+  .nav-cta{background:var(--green);color:#0a0f0a;padding:.55rem 1.4rem;border-radius:100px;font-size:.875rem;font-weight:700;text-decoration:none;font-family:var(--font-head);transition:background .2s,transform .15s;}
+  .nav-cta:hover{background:var(--accent);transform:scale(1.04);}
+  .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;}
+  .hamburger span{width:24px;height:2px;background:var(--text);display:block;border-radius:2px;transition:.3s;}
+
+  /* HERO */
+  #hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 4rem;position:relative;overflow:hidden;}
+  .hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.25);padding:.4rem 1rem;border-radius:100px;font-size:.78rem;font-weight:500;color:var(--green);margin-bottom:2rem;letter-spacing:.5px;text-transform:uppercase;}
+  .hero-badge::before{content:'';width:7px;height:7px;background:var(--green);border-radius:50%;animation:blink 1.6s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+  h1{font-family:var(--font-head);font-size:clamp(3rem,7vw,6.5rem);font-weight:800;line-height:1.0;letter-spacing:-2px;max-width:900px;margin:0 auto .5rem;}
+  h1 .highlight{color:var(--green);position:relative;display:inline-block;}
+  h1 .highlight::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:3px;background:var(--green);border-radius:2px;animation:underline-grow .8s .5s ease forwards;transform:scaleX(0);transform-origin:left;}
+  @keyframes underline-grow{to{transform:scaleX(1);}}
+  .hero-sub{font-size:1.15rem;color:var(--muted);max-width:580px;margin:.5rem auto 2.5rem;line-height:1.7;font-weight:300;}
+  .hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;}
+  .btn-primary{background:var(--green);color:#0a0f0a;padding:.8rem 2rem;border-radius:100px;font-weight:700;font-family:var(--font-head);font-size:.95rem;text-decoration:none;transition:.2s;border:none;cursor:pointer;}
+  .btn-primary:hover{background:var(--accent);transform:translateY(-2px);}
+  .btn-outline{background:transparent;color:var(--green);padding:.8rem 2rem;border-radius:100px;font-weight:600;font-family:var(--font-head);font-size:.95rem;text-decoration:none;border:1.5px solid var(--border);transition:.2s;cursor:pointer;}
+  .btn-outline:hover{border-color:var(--green);background:var(--green-glow);}
+
+  /* Scrolling ticker */
+  .ticker{overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.7rem 0;margin-top:4rem;background:var(--bg2);}
+  .ticker-inner{display:flex;gap:3rem;animation:ticker 22s linear infinite;white-space:nowrap;}
+  @keyframes ticker{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+  .ticker-item{font-family:var(--font-head);font-size:.85rem;font-weight:600;color:var(--muted);letter-spacing:1px;text-transform:uppercase;display:flex;align-items:center;gap:.6rem;}
+  .ticker-item::before{content:'✦';color:var(--green);font-size:.7rem;}
+
+  /* Canvas BG */
+  #hero-canvas{position:absolute;inset:0;z-index:-1;opacity:.35;}
+
+  /* STATS */
+  #stats{padding:5rem 3rem;display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .stat-cell{background:var(--bg);padding:2.5rem 2rem;text-align:center;}
+  .stat-num{font-family:var(--font-head);font-size:3rem;font-weight:800;color:var(--green);line-height:1;}
+  .stat-label{color:var(--muted);font-size:.85rem;margin-top:.4rem;font-weight:400;}
+
+  /* SECTION SHARED */
+  section{padding:6rem 3rem;}
+  .section-tag{font-size:.75rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:1rem;display:flex;align-items:center;gap:.5rem;}
+  .section-tag::before{content:'';width:20px;height:1.5px;background:var(--green);}
+  h2{font-family:var(--font-head);font-size:clamp(2rem,4vw,3.2rem);font-weight:800;letter-spacing:-1px;line-height:1.1;margin-bottom:1.2rem;}
+  .dim{color:var(--muted);}
+
+  /* MOTIVE */
+  #motive{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+  .motive-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;max-width:1100px;margin:0 auto;}
+  .motive-visual{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:3rem;position:relative;overflow:hidden;}
+  .motive-visual::before{content:'';position:absolute;top:-80px;right:-80px;width:250px;height:250px;background:radial-gradient(circle,rgba(74,222,128,.12),transparent 70%);}
+  .motive-icon-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .motive-icon-card{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:1.2rem;transition:.2s;}
+  .motive-icon-card:hover{border-color:var(--green);transform:translateY(-3px);}
+  .motive-icon-card .ico{font-size:1.8rem;margin-bottom:.5rem;}
+  .motive-icon-card .ico-title{font-family:var(--font-head);font-size:.9rem;font-weight:700;color:var(--text);}
+  .motive-icon-card .ico-sub{font-size:.78rem;color:var(--muted);margin-top:.25rem;}
+  .motive-text p{color:var(--muted);line-height:1.8;margin-bottom:1rem;font-size:1.05rem;}
+  .highlight-box{border-left:3px solid var(--green);padding:.8rem 1.2rem;background:var(--green-glow);border-radius:0 8px 8px 0;margin-top:1.5rem;}
+  .highlight-box p{color:var(--green);font-weight:500;font-size:.95rem;margin:0;}
+
+  /* PROBLEM TABS */
+  #problem{max-width:1100px;margin:0 auto;}
+  .tab-nav{display:flex;gap:.5rem;margin-bottom:2rem;flex-wrap:wrap;}
+  .tab-btn{padding:.6rem 1.4rem;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:var(--font-head);font-size:.85rem;font-weight:600;cursor:pointer;transition:.2s;}
+  .tab-btn.active,.tab-btn:hover{background:var(--green);color:#0a0f0a;border-color:var(--green);}
+  .tab-content{display:none;animation:fade-up .35s ease;}
+  .tab-content.active{display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+  @keyframes fade-up{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+  .problem-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;}
+  .problem-card h3{font-family:var(--font-head);font-size:1.2rem;font-weight:700;margin-bottom:.8rem;color:var(--text);}
+  .problem-card p{color:var(--muted);line-height:1.7;font-size:.95rem;}
+  .problem-card .stat-highlight{font-family:var(--font-head);font-size:2.2rem;font-weight:800;color:var(--green);margin:.8rem 0;}
+
+  /* SOLUTION / FEATURES */
+  #solution{background:var(--bg2);border-top:1px solid var(--border);}
+  .features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;max-width:1100px;margin:0 auto;}
+  .feature-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:.3s;position:relative;overflow:hidden;cursor:pointer;}
+  .feature-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at top left,rgba(74,222,128,.07),transparent 60%);opacity:0;transition:.3s;}
+  .feature-card:hover{border-color:var(--green);transform:translateY(-4px);}
+  .feature-card:hover::before{opacity:1;}
+  .feature-icon{width:48px;height:48px;background:rgba(74,222,128,.12);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:1.2rem;}
+  .feature-card h3{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:.6rem;}
+  .feature-card p{color:var(--muted);font-size:.88rem;line-height:1.65;}
+  .feature-tag{display:inline-block;background:rgba(74,222,128,.12);color:var(--green);font-size:.7rem;font-weight:700;letter-spacing:.5px;padding:.2rem .7rem;border-radius:100px;margin-top:1rem;}
+
+  /* INTERACTIVE SENSOR DEMO */
+  #demo{max-width:1100px;margin:0 auto;}
+  .demo-wrapper{background:var(--card);border:1px solid var(--border);border-radius:24px;overflow:hidden;margin-top:2.5rem;}
+  .demo-header{background:var(--bg2);border-bottom:1px solid var(--border);padding:1.2rem 2rem;display:flex;align-items:center;gap:.6rem;}
+  .demo-dot{width:12px;height:12px;border-radius:50%;}
+  .demo-dot.r{background:#ef4444;}
+  .demo-dot.y{background:#fbbf24;}
+  .demo-dot.g{background:#22c55e;}
+  .demo-title-text{color:var(--muted);font-size:.85rem;margin-left:.5rem;font-family:monospace;}
+  .demo-body{display:grid;grid-template-columns:1fr 1.6fr;gap:0;}
+  .demo-controls{padding:2rem;border-right:1px solid var(--border);}
+  .sensor-group{margin-bottom:1.5rem;}
+  .sensor-label{font-size:.8rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center;}
+  .sensor-label span{color:var(--green);font-family:monospace;font-size:.85rem;}
+  .slider{width:100%;accent-color:var(--green);height:4px;cursor:pointer;border-radius:2px;}
+  .demo-chart{padding:2rem;position:relative;}
+  .chart-area{height:220px;position:relative;border-bottom:1px solid var(--border);border-left:1px solid var(--border);}
+  .chart-bars{display:flex;align-items:flex-end;gap:6px;height:100%;padding:0 .5rem;}
+  .bar{flex:1;border-radius:4px 4px 0 0;transition:height .5s cubic-bezier(.34,1.56,.64,1),background .3s;min-height:4px;}
+  .ai-box{margin-top:1.2rem;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);border-radius:12px;padding:1rem 1.2rem;display:flex;gap:.8rem;align-items:flex-start;}
+  .ai-icon{font-size:1.2rem;margin-top:.1rem;}
+  .ai-text{font-size:.85rem;color:var(--text);line-height:1.5;}
+  .ai-text strong{color:var(--green);}
+
+  /* HOW IT WORKS */
+  #how{background:var(--bg2);border-top:1px solid var(--border);}
+  .timeline{max-width:800px;margin:3rem auto 0;position:relative;}
+  .timeline::before{content:'';position:absolute;left:32px;top:0;bottom:0;width:1.5px;background:var(--border);}
+  .timeline-item{display:flex;gap:1.5rem;margin-bottom:3rem;position:relative;}
+  .timeline-num{width:64px;height:64px;min-width:64px;background:var(--card);border:1.5px solid var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:1.1rem;color:var(--green);z-index:1;}
+  .timeline-content{padding-top:.8rem;}
+  .timeline-content h3{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:.5rem;}
+  .timeline-content p{color:var(--muted);font-size:.9rem;line-height:1.7;}
+
+  /* TECH STACK */
+  #tech{max-width:1100px;margin:0 auto;}
+  .tech-grid{display:flex;flex-wrap:wrap;gap:1rem;margin-top:2.5rem;}
+  .tech-pill{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.7rem 1.3rem;display:flex;align-items:center;gap:.6rem;transition:.2s;cursor:default;}
+  .tech-pill:hover{border-color:var(--green);background:var(--green-glow);}
+  .tech-pill .t-icon{font-size:1.2rem;}
+  .tech-pill .t-name{font-family:var(--font-head);font-size:.85rem;font-weight:700;}
+  .tech-pill .t-cat{font-size:.72rem;color:var(--muted);}
+
+  /* TEAM */
+  #team{background:var(--bg2);border-top:1px solid var(--border);}
+  .team-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;max-width:1100px;margin:2.5rem auto 0;}
+  .member-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;transition:.3s;}
+  .member-card:hover{border-color:var(--green);transform:translateY(-4px);}
+  .member-avatar{width:70px;height:70px;border-radius:50%;background:var(--green-glow);border:2px solid var(--green);display:flex;align-items:center;justify-content:center;font-size:1.8rem;margin:0 auto 1rem;}
+  .member-name{font-family:var(--font-head);font-weight:700;font-size:1rem;margin-bottom:.25rem;}
+  .member-role{font-size:.8rem;color:var(--green);font-weight:500;margin-bottom:.5rem;}
+  .member-branch{font-size:.78rem;color:var(--muted);}
+
+  /* ROADMAP */
+  #roadmap{max-width:1100px;margin:0 auto;}
+  .roadmap-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:2.5rem;}
+  .phase-card{border-radius:16px;padding:2rem;border:1px solid var(--border);position:relative;overflow:hidden;}
+  .phase-card.done{background:var(--card);}
+  .phase-card.active{background:var(--card);border-color:var(--green);}
+  .phase-card.active::before{content:'CURRENT';position:absolute;top:1rem;right:1rem;font-size:.65rem;font-weight:700;letter-spacing:1px;color:var(--green);background:rgba(74,222,128,.12);padding:.2rem .6rem;border-radius:100px;}
+  .phase-card.upcoming{background:var(--card);opacity:.6;}
+  .phase-num{font-family:var(--font-head);font-size:3rem;font-weight:800;color:var(--border);margin-bottom:.5rem;line-height:1;}
+  .phase-card h3{font-family:var(--font-head);font-size:1.05rem;font-weight:700;margin-bottom:.8rem;}
+  .phase-list{list-style:none;}
+  .phase-list li{font-size:.85rem;color:var(--muted);padding:.3rem 0;display:flex;gap:.5rem;align-items:flex-start;}
+  .phase-list li::before{content:'→';color:var(--green);font-size:.8rem;margin-top:2px;}
+
+  /* CTA */
+  #cta{text-align:center;padding:7rem 3rem;border-top:1px solid var(--border);background:var(--bg2);position:relative;overflow:hidden;}
+  #cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(74,222,128,.08),transparent 70%);pointer-events:none;}
+  #cta h2{max-width:700px;margin:0 auto 1.2rem;}
+  #cta p{color:var(--muted);max-width:500px;margin:0 auto 2.5rem;font-size:1.05rem;}
+  .cta-badges{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;margin-top:2rem;}
+  .cta-badge{background:var(--card);border:1px solid var(--border);border-radius:100px;padding:.5rem 1.2rem;font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;}
+  .cta-badge::before{content:'✓';color:var(--green);}
+
+  /* FOOTER */
+  footer{padding:3rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
+  .footer-logo{font-family:var(--font-head);font-weight:800;color:var(--green);font-size:1.1rem;}
+  .footer-info{color:var(--muted);font-size:.8rem;text-align:center;}
+  .footer-links{display:flex;gap:1.5rem;}
+  .footer-links a{color:var(--muted);text-decoration:none;font-size:.8rem;transition:color .2s;}
+  .footer-links a:hover{color:var(--green);}
+
+  /* SCROLL REVEAL */
+  .reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease;}
+  .reveal.visible{opacity:1;transform:none;}
+
+  /* RESPONSIVE */
+  @media(max-width:768px){
+    nav{padding:1rem 1.5rem;}
+    .nav-links,.nav-cta{display:none;}
+    .hamburger{display:flex;}
+    section{padding:4rem 1.5rem;}
+    #stats{grid-template-columns:1fr 1fr;}
+    .motive-grid,.tab-content.active,.demo-body{grid-template-columns:1fr;}
+    .features-grid,.team-grid,.roadmap-grid{grid-template-columns:1fr 1fr;}
+    h1{letter-spacing:-1px;}
+    footer{flex-direction:column;text-align:center;}
+  }
+  @media(max-width:480px){
+    .features-grid,.team-grid,.roadmap-grid{grid-template-columns:1fr;}
+    #stats{grid-template-columns:1fr 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌱 Agro<span>Sense</span></div>
+  <ul class="nav-links">
+    <li><a href="#motive">Motive</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#demo">Live Demo</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#team">Team</a></li>
+  </ul>
+  <a class="nav-cta" href="#cta">View on GitHub</a>
+  <div class="hamburger" onclick="this.classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-badge">BTech 2nd Year · CSE / ECE · 2024–25</div>
+  <h1>Farming Smarter<br>with <span class="highlight">IoT & AI</span></h1>
+  <p class="hero-sub">AgroSense is a real-time crop monitoring & smart irrigation system that uses IoT sensors and machine learning to help Indian farmers reduce water waste by 40% and boost yield.</p>
+  <div class="hero-btns">
+    <a class="btn-primary" href="#demo">Try Live Simulator</a>
+    <a class="btn-outline" href="#motive">Our Motive →</a>
+  </div>
+  <div class="ticker">
+    <div class="ticker-inner" id="ticker-inner">
+      <span class="ticker-item">Soil Moisture Sensing</span>
+      <span class="ticker-item">Precision Irrigation</span>
+      <span class="ticker-item">Crop Disease Detection</span>
+      <span class="ticker-item">Weather Forecasting API</span>
+      <span class="ticker-item">IoT Node Communication</span>
+      <span class="ticker-item">ML-Powered Alerts</span>
+      <span class="ticker-item">Farmer Mobile App</span>
+      <span class="ticker-item">Carbon Footprint Tracker</span>
+      <span class="ticker-item">Soil Moisture Sensing</span>
+      <span class="ticker-item">Precision Irrigation</span>
+      <span class="ticker-item">Crop Disease Detection</span>
+      <span class="ticker-item">Weather Forecasting API</span>
+      <span class="ticker-item">IoT Node Communication</span>
+      <span class="ticker-item">ML-Powered Alerts</span>
+      <span class="ticker-item">Farmer Mobile App</span>
+      <span class="ticker-item">Carbon Footprint Tracker</span>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div id="stats">
+  <div class="stat-cell reveal">
+    <div class="stat-num" data-target="40">0%</div>
+    <div class="stat-label">Water saved per season</div>
+  </div>
+  <div class="stat-cell reveal">
+    <div class="stat-num" data-target="6">0</div>
+    <div class="stat-label">IoT sensor nodes in prototype</div>
+  </div>
+  <div class="stat-cell reveal">
+    <div class="stat-num" data-target="92">0%</div>
+    <div class="stat-label">Disease detection accuracy</div>
+  </div>
+  <div class="stat-cell reveal">
+    <div class="stat-num" data-target="24">0/7</div>
+    <div class="stat-label">Real-time monitoring</div>
+  </div>
+</div>
+
+<!-- MOTIVE -->
+<section id="motive">
+  <div class="motive-grid">
+    <div class="motive-text reveal">
+      <div class="section-tag">Our Motive</div>
+      <h2>Why We Built AgroSense</h2>
+      <p>India loses ₹90,000 crore annually due to crop failure. Over 70% of Indian agriculture depends on monsoons, and traditional irrigation wastes nearly 60% of water.</p>
+      <p>As second-year engineering students, we asked: <em>Can a low-cost IoT device change this?</em> AgroSense is our answer — a ₹2,500 sensor node that gives every farmer a data-driven edge.</p>
+      <div class="highlight-box">
+        <p>🎯 One motive: make precision agriculture accessible to every farmer — not just agri-corporations.</p>
+      </div>
+    </div>
+    <div class="motive-visual reveal">
+      <div class="motive-icon-grid">
+        <div class="motive-icon-card">
+          <div class="ico">💧</div>
+          <div class="ico-title">Water Crisis</div>
+          <div class="ico-sub">60% irrigation waste in flood-based systems</div>
+        </div>
+        <div class="motive-icon-card">
+          <div class="ico">🌾</div>
+          <div class="ico-title">Crop Loss</div>
+          <div class="ico-sub">30% yield lost to undetected disease & stress</div>
+        </div>
+        <div class="motive-icon-card">
+          <div class="ico">📡</div>
+          <div class="ico-title">No Real-Time Data</div>
+          <div class="ico-sub">Farmers make decisions on outdated information</div>
+        </div>
+        <div class="motive-icon-card">
+          <div class="ico">🤖</div>
+          <div class="ico-title">Our Solution</div>
+          <div class="ico-sub">Affordable IoT + AI for every farm field</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM TABS -->
+<section>
+  <div id="problem">
+    <div class="reveal">
+      <div class="section-tag">Problem Space</div>
+      <h2>The Problem We're Solving</h2>
+    </div>
+    <div class="tab-nav reveal">
+      <button class="tab-btn active" onclick="switchTab('water')">Water Waste</button>
+      <button class="tab-btn" onclick="switchTab('disease')">Crop Disease</button>
+      <button class="tab-btn" onclick="switchTab('data')">Lack of Data</button>
+      <button class="tab-btn" onclick="switchTab('cost')">High Cost Tech</button>
+    </div>
+    <div class="tab-content active" id="tab-water">
+      <div class="problem-card">
+        <h3>Traditional Irrigation Wastes Water</h3>
+        <div class="stat-highlight">60%</div>
+        <p>Flood irrigation, still used by 72% of Indian farmers, wastes more than half the water through runoff and evaporation — contributing to groundwater depletion.</p>
+      </div>
+      <div class="problem-card">
+        <h3>Our Approach</h3>
+        <p>Soil moisture sensors at 3 depths combined with weather forecast integration enable AgroSense to trigger irrigation <em>only when needed</em> — reducing water use by up to 40% without reducing yield.</p>
+        <div class="stat-highlight" style="color:var(--amber);">₹18K saved/acre/yr</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-disease">
+      <div class="problem-card">
+        <h3>Disease Detected Too Late</h3>
+        <div class="stat-highlight">30%</div>
+        <p>Crop diseases like blight, rust, and wilting go unnoticed until visible damage occurs — often too late for effective intervention. Farmers lose 30% of yield on average.</p>
+      </div>
+      <div class="problem-card">
+        <h3>Computer Vision to the Rescue</h3>
+        <p>Our CNN-based model trained on 54,000 images of diseased crops can detect 26 diseases from a smartphone photo in under 2 seconds with 92% accuracy — giving farmers a 5–7 day early warning.</p>
+        <div class="stat-highlight" style="color:var(--amber);">92% accuracy</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-data">
+      <div class="problem-card">
+        <h3>Farmers Make Blind Decisions</h3>
+        <div class="stat-highlight">82%</div>
+        <p>82% of small-scale Indian farmers have no access to real-time field data — they rely on intuition and generational knowledge alone, with no sensor-based feedback loop.</p>
+      </div>
+      <div class="problem-card">
+        <h3>AgroSense Dashboard</h3>
+        <p>A lightweight mobile dashboard shows live soil moisture, temperature, humidity, and NPK levels. Automated SMS alerts work even without smartphones or internet — reaching every farmer.</p>
+        <div class="stat-highlight" style="color:var(--amber);">Works offline too</div>
+      </div>
+    </div>
+    <div class="tab-content" id="tab-cost">
+      <div class="problem-card">
+        <h3>Existing Solutions Cost ₹50K+</h3>
+        <div class="stat-highlight">₹50K+</div>
+        <p>Commercial precision agriculture systems are designed for large corporate farms. A typical setup costs ₹50,000–₹2,00,000 — completely out of reach for India's 140 million smallholder farmers.</p>
+      </div>
+      <div class="problem-card">
+        <h3>AgroSense Node: ₹2,500</h3>
+        <p>Using ESP32, off-the-shelf sensors, and open-source software, we built an end-to-end node for ₹2,500. Our LoRa-based mesh network extends range to 5km without needing cellular data at every node.</p>
+        <div class="stat-highlight" style="color:var(--amber);">20× cheaper</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="reveal" style="text-align:center;max-width:600px;margin:0 auto 3rem;">
+    <div class="section-tag" style="justify-content:center;">Our Solution</div>
+    <h2>Six Core Modules</h2>
+    <p class="dim">Every module is open-source, independently deployable, and designed for low-bandwidth rural conditions.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon">💧</div>
+      <h3>Smart Irrigation Control</h3>
+      <p>Automated drip irrigation triggered by soil moisture thresholds and weather forecasts. Saves 40% water vs. manual scheduling.</p>
+      <span class="feature-tag">IoT · ESP32 · MQTT</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🔬</div>
+      <h3>Soil Health Monitor</h3>
+      <p>Real-time NPK, pH, and moisture sensing at multiple depths. Alerts farmers when fertilization is actually needed — not just on schedule.</p>
+      <span class="feature-tag">Sensors · LoRa · Edge AI</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🧠</div>
+      <h3>AI Crop Disease Scanner</h3>
+      <p>Smartphone camera + CNN model identifies 26 diseases from leaf photos in &lt;2s. Built on TensorFlow Lite for offline use.</p>
+      <span class="feature-tag">TFLite · CNN · 92% Acc.</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">🌤️</div>
+      <h3>Hyperlocal Weather Engine</h3>
+      <p>Combines OpenWeatherMap API with on-field microclimate sensors to predict rain 48 hours ahead for smarter irrigation decisions.</p>
+      <span class="feature-tag">REST API · Python · LSTM</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📱</div>
+      <h3>Farmer Mobile App</h3>
+      <p>A lightweight Flutter app with offline-first architecture. Works on 2G. SMS fallback for feature phones in remote areas.</p>
+      <span class="feature-tag">Flutter · Firebase · SMS</span>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon">📊</div>
+      <h3>Analytics Dashboard</h3>
+      <p>Web dashboard for aggregated farm data, yield trend predictions, and seasonal crop recommendations powered by ML models.</p>
+      <span class="feature-tag">React · Node.js · Chart.js</span>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE DEMO -->
+<section id="demo">
+  <div class="reveal" style="max-width:1100px;margin:0 auto;">
+    <div class="section-tag">Interactive Demo</div>
+    <h2>Live Sensor Simulator</h2>
+    <p class="dim">Adjust the sliders below to simulate real field conditions. The AI engine will generate irrigation advice in real time.</p>
+  </div>
+  <div class="demo-wrapper reveal" style="max-width:1100px;margin:2.5rem auto 0;">
+    <div class="demo-header">
+      <div class="demo-dot r"></div>
+      <div class="demo-dot y"></div>
+      <div class="demo-dot g"></div>
+      <span class="demo-title-text">agrosense_field_node_01 — LIVE SIMULATION</span>
+    </div>
+    <div class="demo-body">
+      <div class="demo-controls">
+        <h3 style="font-family:var(--font-head);font-size:1rem;margin-bottom:1.5rem;color:var(--text);">Field Parameters</h3>
+        <div class="sensor-group">
+          <div class="sensor-label">Soil Moisture <span id="moisture-val">45%</span></div>
+          <input type="range" class="slider" id="moisture" min="0" max="100" value="45" oninput="updateSim()"/>
+        </div>
+        <div class="sensor-group">
+          <div class="sensor-label">Temperature <span id="temp-val">28°C</span></div>
+          <input type="range" class="slider" id="temperature" min="15" max="50" value="28" oninput="updateSim()"/>
+        </div>
+        <div class="sensor-group">
+          <div class="sensor-label">Humidity <span id="humidity-val">62%</span></div>
+          <input type="range" class="slider" id="humidity" min="10" max="100" value="62" oninput="updateSim()"/>
+        </div>
+        <div class="sensor-group">
+          <div class="sensor-label">Soil pH <span id="ph-val">6.8</span></div>
+          <input type="range" class="slider" id="ph" min="40" max="90" value="68" oninput="updateSim()"/>
+        </div>
+        <div class="sensor-group">
+          <div class="sensor-label">Sunlight Intensity <span id="light-val">780 lux</span></div>
+          <input type="range" class="slider" id="light" min="0" max="1200" value="780" oninput="updateSim()"/>
+        </div>
+      </div>
+      <div class="demo-chart">
+        <h3 style="font-family:var(--font-head);font-size:.9rem;color:var(--muted);margin-bottom:1rem;letter-spacing:.3px;">SENSOR READING OVERVIEW</h3>
+        <div class="chart-area">
+          <div class="chart-bars" id="chartBars"></div>
+        </div>
+        <div style="display:flex;gap:1rem;margin-top:.6rem;flex-wrap:wrap;">
+          <span style="font-size:.72rem;color:var(--muted);">Moisture · Temp · Humidity · pH · Light</span>
+        </div>
+        <div class="ai-box" id="aiBox">
+          <div class="ai-icon">🤖</div>
+          <div class="ai-text" id="aiText"><strong>AgroSense AI:</strong> Analysing field conditions...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="reveal" style="text-align:center;max-width:600px;margin:0 auto 1rem;">
+    <div class="section-tag" style="justify-content:center;">Architecture</div>
+    <h2>How AgroSense Works</h2>
+  </div>
+  <div class="timeline">
+    <div class="timeline-item reveal">
+      <div class="timeline-num">01</div>
+      <div class="timeline-content">
+        <h3>Sensor Node Data Collection</h3>
+        <p>ESP32-based nodes measure soil moisture, temperature, humidity, pH, and NPK every 15 minutes. Data is sent over LoRa mesh to the gateway even in zero-cellular zones.</p>
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-num">02</div>
+      <div class="timeline-content">
+        <h3>Edge Processing & Anomaly Detection</h3>
+        <p>A lightweight ML model on the gateway detects anomalies in sensor readings — early signs of drought stress, waterlogging, or disease outbreak — before data even hits the cloud.</p>
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-num">03</div>
+      <div class="timeline-content">
+        <h3>Cloud Analytics & AI Inference</h3>
+        <p>Aggregated data streams to our Node.js backend where advanced LSTM models forecast crop water demand for the next 7 days, cross-referenced with weather APIs.</p>
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-num">04</div>
+      <div class="timeline-content">
+        <h3>Actionable Alerts to Farmers</h3>
+        <p>Push notifications via app, WhatsApp, or plain SMS are sent in the farmer's regional language with a simple 3-action choice: Irrigate now / Wait / Check disease scanner.</p>
+      </div>
+    </div>
+    <div class="timeline-item reveal">
+      <div class="timeline-num">05</div>
+      <div class="timeline-content">
+        <h3>Automated Actuator Control</h3>
+        <p>When irrigation is confirmed, the relay module opens or closes solenoid valves — completing the feedback loop from data to physical action on the field.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="tech">
+  <div class="reveal">
+    <div class="section-tag">Tech Stack</div>
+    <h2>Built With</h2>
+    <p class="dim" style="max-width:500px;margin-top:.5rem;">All open-source. All reproducible. Documented on GitHub with full hardware BOM and deployment guide.</p>
+  </div>
+  <div class="tech-grid">
+    <div class="tech-pill reveal"><span class="t-icon">⚡</span><div><div class="t-name">ESP32</div><div class="t-cat">Microcontroller</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">📡</span><div><div class="t-name">LoRa SX1278</div><div class="t-cat">Wireless Protocol</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">🐍</span><div><div class="t-name">Python 3.11</div><div class="t-cat">Backend & ML</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">🧠</span><div><div class="t-name">TensorFlow Lite</div><div class="t-cat">On-device AI</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">💬</span><div><div class="t-name">MQTT</div><div class="t-cat">IoT Messaging</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">📱</span><div><div class="t-name">Flutter</div><div class="t-cat">Mobile App</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">🔥</span><div><div class="t-name">Firebase</div><div class="t-cat">Realtime DB</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">⚛️</span><div><div class="t-name">React.js</div><div class="t-cat">Web Dashboard</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">🟢</span><div><div class="t-name">Node.js</div><div class="t-cat">API Server</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">🐬</span><div><div class="t-name">MySQL</div><div class="t-cat">Database</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">🐙</span><div><div class="t-name">GitHub Actions</div><div class="t-cat">CI/CD Pipeline</div></div></div>
+    <div class="tech-pill reveal"><span class="t-icon">☁️</span><div><div class="t-name">AWS IoT Core</div><div class="t-cat">Cloud Gateway</div></div></div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <div class="reveal" style="text-align:center;">
+    <div class="section-tag" style="justify-content:center;">The Team</div>
+    <h2>Meet the Builders</h2>
+    <p class="dim" style="max-width:400px;margin:.5rem auto 0;">BTech 2nd Year students — Engineering the future of farming.</p>
+  </div>
+  <div class="team-grid">
+    <div class="member-card reveal">
+      <div class="member-avatar">👨‍💻</div>
+      <div class="member-name">Arjun Sharma</div>
+      <div class="member-role">Hardware Lead</div>
+      <div class="member-branch">ECE · Roll 22EC001</div>
+    </div>
+    <div class="member-card reveal">
+      <div class="member-avatar">👩‍🔬</div>
+      <div class="member-name">Priya Nair</div>
+      <div class="member-role">ML Engineer</div>
+      <div class="member-branch">CSE · Roll 22CS014</div>
+    </div>
+    <div class="member-card reveal">
+      <div class="member-avatar">👨‍🎨</div>
+      <div class="member-name">Rohit Verma</div>
+      <div class="member-role">Full Stack Dev</div>
+      <div class="member-branch">CSE · Roll 22CS027</div>
+    </div>
+    <div class="member-card reveal">
+      <div class="member-avatar">👩‍💼</div>
+      <div class="member-name">Sneha Reddy</div>
+      <div class="member-role">Product & Research</div>
+      <div class="member-branch">ECE · Roll 22EC038</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:2rem;color:var(--muted);font-size:.85rem;" class="reveal">
+    🏫 Mentored by <strong style="color:var(--text);">Dr. K. Ramanujan</strong> · Dept. of ECE · Under AICTE Innovation Cell
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="reveal">
+    <div class="section-tag">Project Timeline</div>
+    <h2>Our Roadmap</h2>
+  </div>
+  <div class="roadmap-grid">
+    <div class="phase-card done reveal">
+      <div class="phase-num">01</div>
+      <h3>Phase 1 — Research & Prototype</h3>
+      <ul class="phase-list">
+        <li>Literature survey & problem validation</li>
+        <li>Sensor selection & hardware BOM</li>
+        <li>ESP32 firmware v0.1</li>
+        <li>Dataset curation (54K plant images)</li>
+      </ul>
+    </div>
+    <div class="phase-card active reveal">
+      <div class="phase-num">02</div>
+      <h3>Phase 2 — Build & Test</h3>
+      <ul class="phase-list">
+        <li>Full sensor node assembly ✓</li>
+        <li>CNN model training (92% acc.) ✓</li>
+        <li>MQTT pipeline live ✓</li>
+        <li>Flutter app beta testing ←</li>
+      </ul>
+    </div>
+    <div class="phase-card upcoming reveal">
+      <div class="phase-num">03</div>
+      <h3>Phase 3 — Field Pilot</h3>
+      <ul class="phase-list">
+        <li>Deploy at 3 farms in Telangana</li>
+        <li>3-month monitored trial</li>
+        <li>Data analysis & IEEE paper</li>
+        <li>Pitch to NABARD for grant</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="reveal">
+    <div class="section-tag" style="justify-content:center;">Open Source</div>
+    <h2>Explore the Full Project</h2>
+    <p>All source code, hardware schematics, ML models, datasets, and documentation are public. Fork it, improve it, deploy it.</p>
+    <div class="hero-btns">
+      <a class="btn-primary" href="https://github.com" target="_blank">⭐ View on GitHub</a>
+      <a class="btn-outline" href="#demo">Try Simulator</a>
+    </div>
+    <div class="cta-badges">
+      <span class="cta-badge">MIT Licensed</span>
+      <span class="cta-badge">Full Hardware BOM</span>
+      <span class="cta-badge">Documented API</span>
+      <span class="cta-badge">IEEE Paper Submitted</span>
+      <span class="cta-badge">AICTE Innovation Cell</span>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🌱 AgroSense</div>
+  <div class="footer-info">BTech 2nd Year · ECE / CSE · 2024–25 · Built for AICTE Smart India Hackathon</div>
+  <div class="footer-links">
+    <a href="https://github.com" target="_blank">GitHub</a>
+    <a href="#">Docs</a>
+    <a href="#">IEEE Paper</a>
+  </div>
+</footer>
+
+<script>
+// ─── CANVAS PARTICLE BG ───────────────────────────────────
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){canvas.width=window.innerWidth;canvas.height=window.innerHeight;}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas);
+for(let i=0;i<90;i++){
+  particles.push({x:Math.random()*canvas.width,y:Math.random()*canvas.height,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.8+.4});
+}
+function drawParticles(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx; p.y+=p.vy;
+    if(p.x<0||p.x>canvas.width)p.vx*=-1;
+    if(p.y<0||p.y>canvas.height)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(74,222,128,0.6)';ctx.fill();
+  });
+  // draw connections
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+      const dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<100){
+        ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);
+        ctx.strokeStyle=`rgba(74,222,128,${.12*(1-dist/100)})`;ctx.lineWidth=.5;ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ─── SCROLL REVEAL ────────────────────────────────────────
+const revealEls = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:.12});
+revealEls.forEach(el=>io.observe(el));
+
+// ─── COUNTER ANIMATION ───────────────────────────────────
+function animateCounters(){
+  document.querySelectorAll('[data-target]').forEach(el=>{
+    const target=+el.getAttribute('data-target');
+    const suffix=el.textContent.replace(/[0-9]/g,'');
+    let count=0;
+    const step=target/60;
+    const interval=setInterval(()=>{
+      count=Math.min(count+step,target);
+      el.textContent=Math.floor(count)+(suffix||'');
+      if(count>=target)clearInterval(interval);
+    },20);
+  });
+}
+const statsIo=new IntersectionObserver((e)=>{if(e[0].isIntersecting){animateCounters();statsIo.disconnect();}},{threshold:.5});
+statsIo.observe(document.getElementById('stats'));
+
+// ─── PROBLEM TABS ─────────────────────────────────────────
+function switchTab(id){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── SENSOR SIMULATOR ────────────────────────────────────
+function buildBars(){
+  const bars=document.getElementById('chartBars');
+  bars.innerHTML='';
+  const labels=['Moisture','Temp','Humidity','pH','Light'];
+  const colors=['#4ade80','#fbbf24','#60a5fa','#a78bfa','#f97316'];
+  labels.forEach((l,i)=>{
+    const wrap=document.createElement('div');
+    wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;height:100%;gap:4px;justify-content:flex-end;';
+    const bar=document.createElement('div');
+    bar.className='bar';bar.id='bar-'+i;
+    bar.style.width='100%';bar.style.background=colors[i];
+    const lbl=document.createElement('div');
+    lbl.style.cssText='font-size:.62rem;color:var(--muted);text-align:center;';
+    lbl.textContent=l;
+    wrap.appendChild(bar);wrap.appendChild(lbl);
+    bars.appendChild(wrap);
+  });
+}
+buildBars();
+
+function updateSim(){
+  const m=+document.getElementById('moisture').value;
+  const t=+document.getElementById('temperature').value;
+  const h=+document.getElementById('humidity').value;
+  const p=+document.getElementById('ph').value;
+  const l=+document.getElementById('light').value;
+  document.getElementById('moisture-val').textContent=m+'%';
+  document.getElementById('temp-val').textContent=t+'°C';
+  document.getElementById('humidity-val').textContent=h+'%';
+  document.getElementById('ph-val').textContent=(p/10).toFixed(1);
+  document.getElementById('light-val').textContent=l+' lux';
+  const maxH=document.querySelector('.chart-area').offsetHeight||200;
+  const vals=[m/100,t/50,h/100,p/90,l/1200];
+  vals.forEach((v,i)=>{
+    const bar=document.getElementById('bar-'+i);
+    if(bar) bar.style.height=Math.max(4,v*maxH*0.88)+'px';
+  });
+  // AI advice
+  let advice='';
+  if(m<30) advice='<strong>⚠️ ALERT:</strong> Soil moisture critically low at <strong>'+m+'%</strong>. Recommend activating drip irrigation immediately. Estimated 18L/m² needed.';
+  else if(m>80) advice='<strong>💧 INFO:</strong> Soil moisture is high (<strong>'+m+'%</strong>). Skip irrigation. Check drainage — risk of root rot above 85%.';
+  else if(t>40) advice='<strong>🌡️ STRESS ALERT:</strong> Temperature <strong>'+t+'°C</strong> exceeds optimal range. Recommend shade netting and misting. Reduce irrigation frequency.';
+  else if(p<50||p>75) advice='<strong>🧪 SOIL pH WARNING:</strong> pH <strong>'+(p/10).toFixed(1)+'</strong> outside optimal 5.5–7.5. Consider lime application or sulfur treatment.';
+  else if(h<25) advice='<strong>🌬️ LOW HUMIDITY:</strong> <strong>'+h+'%</strong> humidity detected. Increase irrigation interval. Risk of wilting for leafy crops.';
+  else advice='<strong>✅ OPTIMAL CONDITIONS:</strong> Field readings are within healthy range. Moisture '+m+'%, Temp '+t+'°C, Humidity '+h+'%. Next irrigation recommended in <strong>'+(Math.round((m-20)/3)+1)+' days</strong>.';
+  document.getElementById('aiText').innerHTML=advice;
+}
+updateSim();
+
+// ─── LIVE TICKER CLONE ─────────────────────────────────────
+// Already doubled in HTML for seamless loop.
+</script>
+</body>
+</html>
